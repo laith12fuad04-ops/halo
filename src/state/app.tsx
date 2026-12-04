@@ -8,7 +8,7 @@ import { setSyncing } from "@/lib/rebuilding";
 import { rearmBackgroundSync } from "@/background/task";
 import * as React from "react";
 import { AppState as RNAppState, InteractionManager } from "react-native";
-import { clearWidgetSnapshot } from "@/widget/pushWidget";
+import { clearWidgetSnapshot, pushWidgetSnapshot } from "@/widget/pushWidget";
 // Background sync and notifications (src/background): the run body shared with the WorkManager task, the task's
 // registration at boot, and the tapped-notification → screen hook.
 import { useNotificationDeepLinks } from "@/background/links";
@@ -318,6 +318,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // Show the last scores at once; refresh in the background.
         const hasScores = !!sync.lastSyncTs || source === "demo";
         patch({ status: hasScores ? "ready" : "syncing" });
+        if (hasScores) void pushWidgetSnapshot(st, today);
         if (!hasScores) {
           void run(st, profile, source);
         } else if (source !== "demo" && !cleaned && syncedRecently(sync.lastSyncTs, zone.current) && (seenScored.current = await readScoredAt()) >= (sync.lastSyncTs ?? 0) * 1000) {
